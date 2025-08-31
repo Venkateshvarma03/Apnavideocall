@@ -15,23 +15,28 @@ const io = connectToSocket(server);
 
 
 app.set("port", (process.env.PORT || 8000))
-app.use(cors());
+app.use(cors({
+    origin: ['http://localhost:3000', 'https://apnacollegebackendd.onrender.com'],
+    credentials: true
+}));
 app.use(express.json({ limit: "40kb" }));
 app.use(express.urlencoded({ limit: "40kb", extended: true }));
 
 app.use("/api/v1/users", userRoutes);
 
 const start = async () => {
-    app.set("mongo_user")
-    const connectionDb = await mongoose.connect("mongodb+srv://malyalavenkatesh26:3EyEODtcyC1nk5lB@cluster0.lr1odfu.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0")
+    try {
+        const mongoUri = process.env.MONGODB_URI || "mongodb+srv://malyalavenkatesh26:3EyEODtcyC1nk5lB@cluster0.lr1odfu.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0";
+        const connectionDb = await mongoose.connect(mongoUri);
 
-    console.log(`MONGO Connected DB HOst: ${connectionDb.connection.host}`)
-    server.listen(app.get("port"), () => {
-        console.log("LISTENIN ON PORT 8000")
-    });
-
-
-
+        console.log(`MONGO Connected DB Host: ${connectionDb.connection.host}`)
+        server.listen(app.get("port"), () => {
+            console.log("LISTENING ON PORT 8000")
+        });
+    } catch (error) {
+        console.error("Failed to connect to MongoDB:", error);
+        process.exit(1);
+    }
 }
 
 

@@ -11,7 +11,7 @@ import MicOffIcon from '@mui/icons-material/MicOff'
 import ScreenShareIcon from '@mui/icons-material/ScreenShare';
 import StopScreenShareIcon from '@mui/icons-material/StopScreenShare'
 import ChatIcon from '@mui/icons-material/Chat'
-import server from '../enviroment';
+import server from '../environment';
 
 const server_url = server;
 
@@ -68,7 +68,7 @@ export default function VideoMeetComponent() {
         console.log("HELLO")
         getPermissions();
 
-    })
+    }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
     let getDislayMedia = () => {
         if (screen) {
@@ -129,7 +129,7 @@ export default function VideoMeetComponent() {
         }
 
 
-    }, [video, audio])
+    }, [video, audio]) // eslint-disable-line react-hooks/exhaustive-deps
     let getMedia = () => {
         setVideo(videoAvailable);
         setAudio(audioAvailable);
@@ -274,7 +274,7 @@ export default function VideoMeetComponent() {
 
 
     let connectToSocketServer = () => {
-        //socketRef.current = io.connect(server_url, { secure: false })
+        socketRef.current = io.connect(server_url, { secure: false })
 
         socketRef.current.on('signal', gotMessageFromServer)
 
@@ -395,7 +395,7 @@ export default function VideoMeetComponent() {
         if (screen !== undefined) {
             getDislayMedia();
         }
-    }, [screen])
+    }, [screen]) // eslint-disable-line react-hooks/exhaustive-deps
     let handleScreen = () => {
         setScreen(!screen);
     }
@@ -408,16 +408,16 @@ export default function VideoMeetComponent() {
         window.location.href = "/"
     }
 
-    let openChat = () => {
-        setModal(true);
-        setNewMessages(0);
-    }
-    let closeChat = () => {
-        setModal(false);
-    }
-    let handleMessage = (e) => {
-        setMessage(e.target.value);
-    }
+    // let openChat = () => {
+    //     setModal(true);
+    //     setNewMessages(0);
+    // }
+    // let closeChat = () => {
+    //     setModal(false);
+    // }
+    // let handleMessage = (e) => {
+    //     setMessage(e.target.value);
+    // }
 
     const addMessage = (data, sender, socketIdSender) => {
         setMessages((prevMessages) => [

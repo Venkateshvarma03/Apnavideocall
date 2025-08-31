@@ -2,7 +2,7 @@ import axios from "axios";
 import httpStatus from "http-status";
 import { createContext, useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import server from "../enviroment";
+import server from "../environment";
 
 
 export const AuthContext = createContext({});
@@ -24,17 +24,20 @@ export const AuthProvider = ({ children }) => {
 
     const handleRegister = async (name, username, password) => {
         try {
+            console.log("Attempting registration with:", { name, username });
             let request = await client.post("/register", {
                 name: name,
                 username: username,
                 password: password
             })
 
+            console.log("Registration response:", request.data);
 
             if (request.status === httpStatus.CREATED) {
                 return request.data.message;
             }
         } catch (err) {
+            console.error("Registration error:", err);
             throw err;
         }
     }
@@ -66,8 +69,7 @@ export const AuthProvider = ({ children }) => {
                 }
             });
             return request.data
-        } catch
-         (err) {
+        } catch (err) {
             throw err;
         }
     }

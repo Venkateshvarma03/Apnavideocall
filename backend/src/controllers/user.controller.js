@@ -40,10 +40,16 @@ const login = async (req, res) => {
 const register = async (req, res) => {
     const { name, username, password } = req.body;
 
+    console.log("Registration request received:", { name, username });
+
+    if (!name || !username || !password) {
+        return res.status(400).json({ message: "Name, username, and password are required" });
+    }
 
     try {
         const existingUser = await User.findOne({ username });
         if (existingUser) {
+            console.log("User already exists:", username);
             return res.status(httpStatus.FOUND).json({ message: "User already exists" });
         }
 
@@ -56,11 +62,13 @@ const register = async (req, res) => {
         });
 
         await newUser.save();
+        console.log("User registered successfully:", username);
 
-        res.status(httpStatus.CREATED).json({ message: "User Registered" })
+        res.status(httpStatus.CREATED).json({ message: "User Registered Successfully" })
 
     } catch (e) {
-        res.json({ message: `Something went wrong ${e}` })
+        console.error("Registration error:", e);
+        res.status(500).json({ message: `Something went wrong ${e}` })
     }
 
 }
@@ -71,10 +79,13 @@ const getUserHistory = async (req, res) => {
 
     try {
         const user = await User.findOne({ token: token });
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
         const meetings = await Meeting.find({ user_id: user.username })
         res.json(meetings)
     } catch (e) {
-        res.json({ message: `Something went wrong ${e}` })
+        res.status(500).json({ message: `Something went wrong ${e}` })
     }
 }
 
@@ -83,6 +94,9 @@ const addToHistory = async (req, res) => {
 
     try {
         const user = await User.findOne({ token: token });
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
 
         const newMeeting = new Meeting({
             user_id: user.username,
@@ -93,7 +107,7 @@ const addToHistory = async (req, res) => {
 
         res.status(httpStatus.CREATED).json({ message: "Added code to history" })
     } catch (e) {
-        res.json({ message: `Something went wrong ${e}` })
+        res.status(500).json({ message: `Something went wrong ${e}` })
     }
 }
 
